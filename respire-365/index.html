@@ -14,7 +14,7 @@
 *{box-sizing:border-box} html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif} body{background:var(--bg);color:var(--ink);font-size:16px}
 button,input,select{font:inherit}button,select{touch-action:manipulation}button{cursor:pointer}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #acbf72;outline-offset:3px}
 .app{width:min(100%,480px);margin:auto;padding:clamp(18px,4vw,27px) 20px max(24px,env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;gap:12px;margin:6px 0 25px}.logo{width:48px;height:48px;background:#102b29;border-radius:17px;display:grid;place-items:center;flex:none;color:#d9e7ae;font-size:27px} 
+header{display:flex;align-items:center;gap:12px;margin:6px 0 25px}.logo{width:48px;height:48px;border-radius:17px;display:block;flex:none;object-fit:cover} 
 .brand{margin:0;font-size:24px;letter-spacing:-.9px;line-height:1.1;font-weight:750}.sub{color:var(--muted);font-size:12px;margin:4px 0 0}
 .session{background:#102b29;color:#f5f7ea;border-radius:30px;text-align:center;padding:24px 20px 21px;overflow:hidden;position:relative}
 .eyebrow{font-size:13px;font-weight:650;color:#b8cdbb;margin:0 0 8px;display:flex;align-items:center;justify-content:center;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:#c9dc89}
@@ -30,7 +30,7 @@ footer{font-size:11px;color:var(--muted);text-align:center;margin-top:18px}foote
 </head>
 <body>
 <main class="app">
-<header><div class="logo" aria-hidden="true">♥</div><div><h1 class="brand">Respire 365</h1><p class="sub">Cohérence cardiaque</p></div></header>
+<header><img class="logo" src="./icon-192.png" width="48" height="48" alt=""><div><h1 class="brand">Respire 365</h1><p class="sub">Cohérence cardiaque</p></div></header>
 <section class="session" aria-label="Séance de respiration">
 <p class="eyebrow"><span class="dot"></span><span id="status">Mode silencieux</span></p>
 <div class="breath" aria-hidden="true"><div class="orbit"></div><div class="orb" id="orb"></div></div>
