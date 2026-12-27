@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102b29">
+<meta name="description" content="Un minuteur de respiration silencieux avec vibrations, sans publicité.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Respire 365</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6ef;--ink:#16332f;--muted:#60746a;--green:#31644e;--accent:#d9e7ae;--line:#dce4d9;--white:#fff}
+*{box-sizing:border-box} html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif} body{background:var(--bg);color:var(--ink);font-size:16px}
+button,input,select{font:inherit}button,select{touch-action:manipulation}button{cursor:pointer}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #acbf72;outline-offset:3px}
+.app{width:min(100%,480px);margin:auto;padding:clamp(18px,4vw,27px) 20px max(24px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;margin:6px 0 25px}.logo{width:48px;height:48px;background:#102b29;border-radius:17px;display:grid;place-items:center;flex:none;color:#d9e7ae;font-size:27px} 
+.brand{margin:0;font-size:24px;letter-spacing:-.9px;line-height:1.1;font-weight:750}.sub{color:var(--muted);font-size:12px;margin:4px 0 0}
+.session{background:#102b29;color:#f5f7ea;border-radius:30px;text-align:center;padding:24px 20px 21px;overflow:hidden;position:relative}
+.eyebrow{font-size:13px;font-weight:650;color:#b8cdbb;margin:0 0 8px;display:flex;align-items:center;justify-content:center;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:#c9dc89}
+.breath{height:clamp(184px,50vw,226px);position:relative;display:grid;place-items:center}.orbit{width:clamp(158px,45vw,198px);aspect-ratio:1;border:1px solid #36574e;border-radius:50%;display:grid;place-items:center;position:absolute}.orbit::before,.orbit::after{content:"";position:absolute;border:1px solid #36574e;border-radius:50%;inset:14px}.orbit::after{inset:29px;opacity:.5}.orb{width:clamp(106px,30vw,130px);aspect-ratio:1;border-radius:50%;background:#a9c783;box-shadow:0 0 50px #c5df7e25;transform:scale(.97);transition:transform 1s linear;position:relative;display:grid;place-items:center}.orb::before{content:"";position:absolute;inset:9px;border-radius:50%;background:#dce8bc}.orb::after{content:"♥";position:relative;font-size:35px;color:#234a3a}
+.phase{font-size:27px;font-weight:700;letter-spacing:-.7px;margin:5px 0 2px}.phase-detail{font-size:14px;margin:0;color:#b8cdbb;min-height:20px}
+.timer{font-size:43px;letter-spacing:-1.9px;font-weight:650;font-variant-numeric:tabular-nums;margin:18px 0 9px;line-height:1}.progress{height:5px;background:#34574d;border-radius:8px;overflow:hidden}.bar{height:100%;background:#d9e7ae;width:0%;border-radius:8px;transition:width .15s linear}.action{width:100%;border:0;border-radius:17px;background:#d9e7ae;color:var(--ink);font-size:17px;font-weight:750;padding:15px;margin-top:19px;min-height:54px}.action:active{transform:scale(.99)}.action.secondary{background:#e8eddc}
+.settings{margin-top:22px}.settings h2{font-size:16px;margin:0 0 12px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:8px}.field label{font-size:13px;color:var(--muted);font-weight:550}.field select{background:transparent;border:0;color:var(--ink);font-weight:700;font-size:20px;padding:0 0 4px;max-width:100%;width:100%;cursor:pointer}.field select:disabled{opacity:.55}
+.utilities{display:flex;gap:10px;margin-top:10px}.utility{color:var(--green);border:1px solid #d5dfd1;background:transparent;flex:1;padding:13px 10px;border-radius:15px;font-size:13px;font-weight:650;min-height:48px}.utility svg{vertical-align:middle;margin-right:5px}.utility:disabled{opacity:.5;cursor:default}
+.note{font-size:12px;line-height:1.5;color:var(--muted);margin:13px 0 0;text-align:center}.notice{font-size:13px;line-height:1.5;background:#e8eddb;padding:12px;border-radius:12px;margin:13px 0 0;text-align:left}.notice[hidden]{display:none}
+footer{font-size:11px;color:var(--muted);text-align:center;margin-top:18px}footer p{margin:0}a{color:inherit}
+@media (prefers-reduced-motion:reduce){.orb,.bar{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div class="logo" aria-hidden="true">♥</div><div><h1 class="brand">Respire 365</h1><p class="sub">Cohérence cardiaque</p></div></header>
+<section class="session" aria-label="Séance de respiration">
+<p class="eyebrow"><span class="dot"></span><span id="status">Mode silencieux</span></p>
+<div class="breath" aria-hidden="true"><div class="orbit"></div><div class="orb" id="orb"></div></div>
+<p class="phase" id="phase" aria-live="polite">Prêt à respirer ?</p>
+<p class="phase-detail" id="detail">Une vibration = un changement de respiration</p>
+<div class="timer" id="timer" aria-label="Temps restant">05:00</div>
+<div class="progress" role="progressbar" aria-label="Progression de la séance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><div class="bar" id="bar"></div></div>
+<button type="button" class="action" id="mainButton">Démarrer</button>
+</section>
+<section class="settings" aria-labelledby="settingsHeading">
+<h2 id="settingsHeading">Réglages</h2>
+<div class="fields">
+<div class="field"><label for="interval">Intervalle</label><select id="interval"><option value="3">3 s</option><option value="4">4 s</option><option value="5" selected>5 s</option><option value="6">6 s</option><option value="7">7 s</option><option value="8">8 s</option><option value="10">10 s</option></select></div>
+<div class="field"><label for="duration">Durée de séance</label><select id="duration"><option value="1">1 min</option><option value="2">2 min</option><option value="3">3 min</option><option value="5" selected>5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option></select></div>
+</div>
+<div class="utilities"><button type="button" class="utility" id="test">Tester la vibration</button><button type="button" class="utility" id="install">Installer l’application</button></div>
+<p class="notice" id="notice" role="status" hidden></p>
+<p class="note">Garde l'application ouverte et l’écran allumé pendant la séance. Si l’écran se verrouille, la vibration ne peut pas être garantie.</p>
+</section>
+<footer><p>Gratuit · Open source · Sans publicité</p></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const ui={interval:$('interval'),duration:$('duration'),main:$('mainButton'),status:$('status'),phase:$('phase'),detail:$('detail'),timer:$('timer'),bar:$('bar'),progress:$('progress'),orb:$('orb'),test:$('test'),install:$('install'),notice:$('notice')};
+let running=false, paused=false, startAt=0, elapsed=0, total=300000, step=5000, lastPhase=-1, loop=null, wake=null, wakeRequest=false, promptEvent=null, sessionId=0;
+const vibrate=ms=>{try{return typeof navigator.vibrate==='function' && navigator.vibrate(ms)}catch{return false}};
+const displayNotice=text=>{ui.notice.textContent=text;ui.notice.hidden=!text};
+const fmt=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function setProgress(ms){ui.timer.textContent=fmt(total-ms);const p=Math.min(100,ms/total*100);ui.bar.style.width=p+'%';ui.progress.setAttribute('aria-valuenow',Math.round(p));}
+function store(){try{localStorage.setItem('respire365',JSON.stringify({interval:ui.interval.value,duration:ui.duration.value}));}catch{}}
+function load(){try{const p=JSON.parse(localStorage.getItem('respire365'));if(p){if([...ui.interval.options].some(o=>o.value===p.interval))ui.interval.value=p.interval;if([...ui.duration.options].some(o=>o.value===p.duration))ui.duration.value=p.duration;}}catch{}}
+function configure(){total=Number(ui.duration.value)*60000;step=Number(ui.interval.value)*1000;setProgress(0);store();}
+function lockSettings(on){ui.interval.disabled=on;ui.duration.disabled=on;ui.test.disabled=on;}
+function phaseFor(index){
+  const inhale=index%2===0;
+  ui.phase.textContent=inhale?'Inspire':'Expire';
+  ui.detail.textContent=(inhale?'Inspiration':'Expiration')+' · '+step/1000+' secondes';
+  ui.orb.style.transitionDuration=step+'ms';
+  ui.orb.style.transform=inhale?'scale(1.34)':'scale(.82)';
+}
+async function requestWake(){
+ if(!running||document.hidden||wake||wakeRequest||!('wakeLock'in navigator))return;
+ const id=sessionId;wakeRequest=true;
+ try{const lock=await navigator.wakeLock.request('screen');if(!running||id!==sessionId||document.hidden){await lock.release();return;}wake=lock;lock.addEventListener('release',()=>{if(wake===lock)wake=null;});}catch{}finally{wakeRequest=false;if(id!==sessionId&&running)requestWake();}
+}
+function releaseWake(){const w=wake;wake=null;if(w)w.release().catch(()=>{});}
+function finish(completed=false){
+ running=false;paused=false;sessionId++;clearTimeout(loop);loop=null;vibrate(0);releaseWake();lockSettings(false);ui.main.textContent='Démarrer';ui.main.classList.remove('secondary');
+ ui.status.textContent=completed?'Séance terminée':'Mode silencieux';ui.phase.textContent=completed?'Bien joué !':'Prêt à respirer ?';ui.detail.textContent=completed?'Prends un instant pour toi.':'Une vibration = un changement de respiration';ui.orb.style.transitionDuration='400ms';ui.orb.style.transform='scale(.97)';
+ setProgress(completed?total:0);if(completed)vibrate([120,120,120]);lastPhase=-1;
+}
+function tick(){
+ if(!running)return;
+ if(document.hidden){pauseForVisibility();return;}
+ elapsed=Math.max(0,performance.now()-startAt);
+ if(elapsed>=total){finish(true);return;}
+ const index=Math.floor(elapsed/step);
+ if(index!==lastPhase){lastPhase=index;phaseFor(index);vibrate(180);}
+ setProgress(elapsed);
+ const until=Math.min(step-(elapsed%step),total-elapsed,100);
+ loop=setTimeout(tick,Math.max(1,until));
+}
+function start(){
+ configure();sessionId++;running=true;paused=false;elapsed=0;lastPhase=-1;startAt=performance.now();lockSettings(true);ui.main.textContent='Arrêter';ui.main.classList.add('secondary');ui.status.textContent='Séance en cours';
+ if(!('vibrate' in navigator))displayNotice('Ce navigateur ne prend pas en charge les vibrations. Essaie Chrome sur Android.');else displayNotice('');
+ tick();requestWake();
+}
+function pauseForVisibility(){
+ if(!running)return;
+ elapsed=Math.min(total,Math.max(0,performance.now()-startAt));running=false;paused=true;sessionId++;clearTimeout(loop);vibrate(0);releaseWake();ui.status.textContent='Séance interrompue';ui.phase.textContent='En pause';ui.detail.textContent='L’application n’était plus visible.';ui.main.textContent='Reprendre';setProgress(elapsed);ui.orb.style.transitionDuration='200ms';ui.orb.style.transform='scale(.97)';
+}
+function resume(){
+ if(elapsed>=total){finish(true);return;}
+ sessionId++;running=true;paused=false;startAt=performance.now()-elapsed;lastPhase=-1;ui.main.textContent='Arrêter';ui.status.textContent='Séance en cours';tick();requestWake();
+}
+ui.main.addEventListener('click',()=>{if(running)finish();else if(paused)resume();else start();});
+[ui.interval,ui.duration].forEach(el=>el.addEventListener('change',()=>{configure();ui.phase.textContent='Prêt à respirer ?';ui.status.textContent='Mode silencieux';ui.detail.textContent='Une vibration = un changement de respiration';}));
+ui.test.addEventListener('click',()=>{displayNotice(vibrate(180)?'Si tu as senti la vibration, tout est prêt.':'Les vibrations ne sont pas disponibles ici. Essaie Chrome sur Android et vérifie tes réglages de vibration.');});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;});
+window.addEventListener('appinstalled',()=>{promptEvent=null;ui.install.textContent='Application installée';ui.install.disabled=true;displayNotice('Respire 365 est sur ton écran d’accueil.');});
+ui.install.addEventListener('click',async()=>{if(promptEvent){try{await promptEvent.prompt();await promptEvent.userChoice;}catch{}finally{promptEvent=null;}}else displayNotice('Dans Chrome sur Android, ouvre le menu ⋮ puis choisis « Ajouter à l’écran d’accueil » ou « Installer l’application ».');});
+if(window.matchMedia('(display-mode: standalone)').matches){ui.install.textContent='Application installée';ui.install.disabled=true;}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseForVisibility();else if(running)requestWake();});
+window.addEventListener('pagehide',()=>{if(running)pauseForVisibility();vibrate(0);releaseWake();});
+load();configure();
+if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
