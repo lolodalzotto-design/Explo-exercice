@@ -1,0 +1,49 @@
+name: Respire 365 Android
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'respire-365/android/**'
+      - '.github/workflows/respire365-android.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Installer le SDK Android
+        shell: bash
+        run: |
+          set -e
+          if [[ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" || ! -x "$ANDROID_HOME/build-tools/35.0.0/aapt2" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          fi
+      - name: Compiler et vérifier l'APK
+        shell: bash
+        run: bash respire-365/android/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Respire365-Android
+          path: |
+            respire-365/android/build/Respire365.apk
+            respire-365/android/build/Respire365.apk.sha256
+          retention-days: 30
+      - name: Publier le premier APK signé de test
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -e
+          TAG=respire365-android-v1.0.0
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "La version existe déjà ; ne pas remplacer un APK signé avec une autre clé."
+          else
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "Respire 365 Android 1.0 (test)" --notes "Version native hors connexion : vibrations ascendantes et descendantes, intervalle et durée réglables, cœur comme icône. APK signé de test ; dépend du matériel et des réglages Android. Une nouvelle signature nécessitera de désinstaller cette version." respire-365/android/build/Respire365.apk respire-365/android/build/Respire365.apk.sha256
+          fi
